@@ -1,0 +1,82 @@
+name: Cloud Gaming Platform CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-and-validate:
+    name: Run Python Tests & Static Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate JSON syntax
+        run: |
+          python -c "import json; json.load(open('host-setup/config/apps.json')); print('apps.json OK')"
+          python -c "import json; json.load(open('orchestrator/config.example.json')); print('config.example.json OK')"
+          python -c "import json; json.load(open('admin/package.json')); print('admin/package.json OK')"
+          python -c "import json; json.load(open('admin/tsconfig.json')); print('admin/tsconfig.json OK')"
+
+      - name: Run Orchestrator & Schema Unit Tests
+        run: |
+          python -m unittest discover -s tests -v
+
+  build-admin-dashboard:
+    name: Cloud Build Next.js Admin App (Vercel Simulation)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies & Build
+        working-directory: ./admin
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder-anon-key"
+          SUPABASE_SERVICE_ROLE_KEY: "placeholder-service-key"
+        run: |
+          npm install
+          npm run build
+
+  powershell-host-check:
+    name: Validate Windows Host Scripts Syntax
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Parse and validate PowerShell scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "host-setup/setup-host.ps1",
+            "host-setup/optimize-windows.ps1",
+            "host-setup/install-virtual-display.ps1"
+          )
+          foreach ($script in $scripts) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              Write-Error "Syntax errors found in $script: $($errors -join '; ')"
+            } else {
+              Write-Host "[OK] $script syntax is valid." -ForegroundColor Green
+            }
+          }
