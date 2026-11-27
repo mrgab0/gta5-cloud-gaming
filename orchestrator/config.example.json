@@ -1,0 +1,12 @@
+{
+  "api_key": "YOUR_TENSORDOCK_API_KEY",
+  "api_token": "YOUR_TENSORDOCK_API_TOKEN",
+  "defaults": {
+    "gpu_model": "rtx3060",
+    "gpu_count": 1,
+    "vcpus": 4,
+    "ram_gb": 16,
+    "storage_gb": 150,
+    "operating_system": "Windows Server 2022 Datacenter"
+  }
+}

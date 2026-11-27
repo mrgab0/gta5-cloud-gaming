@@ -1,0 +1,25 @@
+{
+  "env": {
+    "PATH": "$(PATH)"
+  },
+  "apps": [
+    {
+      "name": "Desktop",
+      "image-path": "desktop.png",
+      "cmd": ""
+    },
+    {
+      "name": "Steam Big Picture",
+      "image-path": "steam.png",
+      "cmd": "C:\\Program Files (x86)\\Steam\\steam.exe -bigpicture"
+    },
+    {
+      "name": "Grand Theft Auto V",
+      "image-path": "gtav.png",
+      "cmd": "cmd.exe /c start steam://rungameid/271590",
+      "exclude-global-prep-cmd": "false",
+      "elevated": "false",
+      "auto-detach": "true"
+    }
+  ]
+}
