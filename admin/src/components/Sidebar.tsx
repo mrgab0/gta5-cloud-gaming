@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { 
+  LayoutDashboard, 
+  Server, 
+  Gamepad2, 
+  Users, 
+  Activity, 
+  ShieldAlert
+} from "lucide-react";
+
+export function Sidebar() {
+  const pathname = usePathname();
+
+  const links = [
+    { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/servers", label: "Flota de Servidores", icon: Server },
+    { href: "/sessions", label: "Sesiones en Vivo", icon: Gamepad2 },
+    { href: "/users", label: "Usuarios y Billeteras", icon: Users },
+  ];
+
+  return (
+    <aside className="w-64 bg-dark-900 border-r border-dark-800 flex flex-col h-screen sticky top-0">
+      <div className="p-6 border-b border-dark-800 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400">
+          <Activity className="w-5 h-5 animate-pulse" />
+        </div>
+        <div>
+          <h1 className="font-bold text-white text-base tracking-wide">CLOUD GAMING</h1>
+          <p className="text-xs text-gray-400">Admin Control Plane</p>
+        </div>
+      </div>
+
+      <nav className="flex-1 p-4 space-y-1.5">
+        {links.map((link) => {
+          const Icon = link.icon;
+          const isActive = pathname === link.href;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-green-600/15 text-green-400 border border-green-500/30"
+                  : "text-gray-400 hover:text-white hover:bg-dark-800"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {link.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-dark-800">
+        <div className="bg-dark-800/60 rounded-lg p-3 flex items-center gap-3 border border-dark-800">
+          <ShieldAlert className="w-5 h-5 text-yellow-500" />
+          <div className="text-xs">
+            <p className="font-medium text-white">Vercel Serverless</p>
+            <p className="text-gray-400">Supabase Connected</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
