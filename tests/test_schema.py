@@ -22,6 +22,13 @@ class TestDatabaseSchema(unittest.TestCase):
                 f"Missing table definition: {table}",
             )
 
+    def test_execution_mode_enum_exists(self) -> None:
+        self.assertIn("CREATE TYPE execution_mode AS ENUM", self.content)
+        self.assertIn("'BROWSER_WASM'", self.content)
+        self.assertIn("'CPU_ONLY'", self.content)
+        self.assertIn("'GPU_MID'", self.content)
+        self.assertIn("'GPU_HIGH'", self.content)
+
     def test_atomic_functions_exist(self) -> None:
         required_functions = [
             "start_game_session",
