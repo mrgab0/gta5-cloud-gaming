@@ -16,8 +16,8 @@ param(
     [string]$ApiBaseUrl = $env:API_BASE_URL,
     [string]$WatchdogSecret = $env:WATCHDOG_SECRET,
     [string]$TargetProcess = "GTA5",
-    [int]$IdleTimeoutSeconds = 90,
-    [int]$CheckIntervalSeconds = 10
+    [int]$IdleTimeoutSeconds = 3,
+    [int]$CheckIntervalSeconds = 1
 )
 
 $ErrorActionPreference = "SilentlyContinue"
