@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, DollarSign, ShieldBan, ShieldCheck, RefreshCw, PlusCircle } from "lucide-react";
+import { User, ShieldBan, ShieldCheck, RefreshCw, PlusCircle } from "lucide-react";
 
 export default function UsersPage() {
   const [users, setUsers] = useState<any[]>([]);
@@ -63,24 +63,24 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white">Usuarios y Billeteras</h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <h2 className="text-3xl font-extrabold text-white tracking-tight">Usuarios y Billeteras</h2>
+          <p className="text-sm text-white/90 font-medium mt-1">
             Control de saldo en dólares, bloqueo de cuentas y auditoría de jugadores.
           </p>
         </div>
         <button
           onClick={fetchUsers}
-          className="flex items-center gap-2 px-3 py-2 bg-dark-800 hover:bg-dark-700 text-sm font-medium rounded-lg text-gray-200 border border-dark-700 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-dark-800 hover:bg-dark-700 text-sm font-bold rounded-lg text-white border border-dark-600 transition shadow-sm"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-4 h-4 text-white ${loading ? "animate-spin" : ""}`} />
           Refrescar
         </button>
       </div>
 
-      <div className="bg-dark-900 border border-dark-800 rounded-xl overflow-hidden">
+      <div className="bg-dark-900 border border-dark-700/80 rounded-xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-300">
-            <thead className="bg-dark-950 text-xs text-gray-400 uppercase border-b border-dark-800">
+          <table className="w-full text-left text-sm text-white">
+            <thead className="bg-dark-950 text-xs text-white/90 font-bold uppercase border-b border-dark-700">
               <tr>
                 <th className="px-6 py-4">Usuario</th>
                 <th className="px-6 py-4">Saldo (USD)</th>
@@ -89,63 +89,63 @@ export default function UsersPage() {
                 <th className="px-6 py-4 text-right">Operaciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-dark-800">
+            <tbody className="divide-y divide-dark-800 font-medium">
               {users.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={5} className="px-6 py-8 text-center text-white/80 font-bold">
                     {loading ? "Cargando usuarios..." : "No hay usuarios registrados."}
                   </td>
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id} className="hover:bg-dark-800/40 transition">
-                    <td className="px-6 py-4 font-medium text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-gray-500" />
+                  <tr key={u.id} className="hover:bg-dark-800/60 transition">
+                    <td className="px-6 py-4 font-bold text-white flex items-center gap-2">
+                      <User className="w-4 h-4 text-green-400" />
                       <div>
-                        <p>{u.email}</p>
-                        <p className="text-xs text-gray-500 font-mono">{u.id}</p>
+                        <p className="text-white font-bold">{u.email}</p>
+                        <p className="text-xs text-white/70 font-mono">{u.id}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-mono text-base font-bold text-green-400">
+                    <td className="px-6 py-4 font-mono text-lg font-extrabold text-green-300">
                       ${Number(u.balance_usd).toFixed(2)}
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
                           u.is_active
-                            ? "bg-green-500/10 text-green-400 border border-green-500/30"
-                            : "bg-red-500/10 text-red-400 border border-red-500/30"
+                            ? "bg-green-500/20 text-green-300 border-green-400"
+                            : "bg-red-500/20 text-red-300 border-red-400"
                         }`}
                       >
                         {u.is_active ? "Activo" : "Bloqueado"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-xs text-gray-400 font-mono">
+                    <td className="px-6 py-4 text-xs text-white font-bold font-mono">
                       {new Date(u.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
                       <button
                         onClick={() => handleAdjustBalance(u.id)}
-                        className="px-2.5 py-1.5 bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 rounded text-xs font-medium transition inline-flex items-center gap-1"
+                        className="px-3 py-1.5 bg-blue-600/30 text-blue-300 border border-blue-400 hover:bg-blue-600/50 rounded-lg text-xs font-bold transition inline-flex items-center gap-1 shadow-sm"
                       >
-                        <PlusCircle className="w-3.5 h-3.5" />
+                        <PlusCircle className="w-3.5 h-3.5 text-white" />
                         Recargar Saldo
                       </button>
                       <button
                         onClick={() => handleToggleStatus(u.id)}
-                        className={`px-2.5 py-1.5 rounded text-xs font-medium transition inline-flex items-center gap-1 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1 shadow-sm border ${
                           u.is_active
-                            ? "bg-red-600/20 text-red-400 hover:bg-red-600/30"
-                            : "bg-green-600/20 text-green-400 hover:bg-green-600/30"
+                            ? "bg-red-600/30 text-red-300 border-red-400 hover:bg-red-600/50"
+                            : "bg-green-600/30 text-green-300 border-green-400 hover:bg-green-600/50"
                         }`}
                       >
                         {u.is_active ? (
                           <>
-                            <ShieldBan className="w-3.5 h-3.5" /> Bloquear
+                            <ShieldBan className="w-3.5 h-3.5 text-white" /> Bloquear
                           </>
                         ) : (
                           <>
-                            <ShieldCheck className="w-3.5 h-3.5" /> Desbloquear
+                            <ShieldCheck className="w-3.5 h-3.5 text-white" /> Desbloquear
                           </>
                         )}
                       </button>

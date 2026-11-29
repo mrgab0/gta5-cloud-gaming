@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gamepad2, AlertOctagon, RefreshCw, User, Clock } from "lucide-react";
+import { AlertOctagon, RefreshCw, User, Clock } from "lucide-react";
 
 export default function SessionsPage() {
   const [sessions, setSessions] = useState<any[]>([]);
@@ -20,7 +20,7 @@ export default function SessionsPage() {
 
   useEffect(() => {
     fetchSessions();
-    const interval = setInterval(fetchSessions, 10000); // Polling every 10s
+    const interval = setInterval(fetchSessions, 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -50,24 +50,24 @@ export default function SessionsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white">Sesiones de Juego en Vivo</h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <h2 className="text-3xl font-extrabold text-white tracking-tight">Sesiones de Juego en Vivo</h2>
+          <p className="text-sm text-white/90 font-medium mt-1">
             Monitoreo en tiempo real de jugadores, consumo de saldo y botón de corte de emergencia.
           </p>
         </div>
         <button
           onClick={fetchSessions}
-          className="flex items-center gap-2 px-3 py-2 bg-dark-800 hover:bg-dark-700 text-sm font-medium rounded-lg text-gray-200 border border-dark-700 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-dark-800 hover:bg-dark-700 text-sm font-bold rounded-lg text-white border border-dark-600 transition shadow-sm"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-4 h-4 text-white ${loading ? "animate-spin" : ""}`} />
           Refrescar
         </button>
       </div>
 
-      <div className="bg-dark-900 border border-dark-800 rounded-xl overflow-hidden">
+      <div className="bg-dark-900 border border-dark-700/80 rounded-xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-300">
-            <thead className="bg-dark-950 text-xs text-gray-400 uppercase border-b border-dark-800">
+          <table className="w-full text-left text-sm text-white">
+            <thead className="bg-dark-950 text-xs text-white/90 font-bold uppercase border-b border-dark-700">
               <tr>
                 <th className="px-6 py-4">Usuario</th>
                 <th className="px-6 py-4">Juego</th>
@@ -78,46 +78,46 @@ export default function SessionsPage() {
                 <th className="px-6 py-4 text-right">Interrupción</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-dark-800">
+            <tbody className="divide-y divide-dark-800 font-medium">
               {sessions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={7} className="px-6 py-8 text-center text-white/80 font-bold">
                     No hay sesiones activas en este momento.
                   </td>
                 </tr>
               ) : (
                 sessions.map((s) => (
-                  <tr key={s.id} className="hover:bg-dark-800/40 transition">
-                    <td className="px-6 py-4 font-medium text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-gray-500" />
+                  <tr key={s.id} className="hover:bg-dark-800/60 transition">
+                    <td className="px-6 py-4 font-bold text-white flex items-center gap-2">
+                      <User className="w-4 h-4 text-green-400" />
                       <div>
-                        <p>{s.users?.email || "Desconocido"}</p>
-                        <p className="text-xs text-green-400 font-mono">
+                        <p className="text-white font-bold">{s.users?.email || "Desconocido"}</p>
+                        <p className="text-xs text-green-300 font-bold font-mono">
                           Saldo: ${Number(s.users?.balance_usd || 0).toFixed(2)}
                         </p>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-200 font-medium">
+                    <td className="px-6 py-4 text-white font-extrabold">
                       {s.games?.title || "Juego no especificado"}
                     </td>
-                    <td className="px-6 py-4 text-xs font-mono text-gray-400">
+                    <td className="px-6 py-4 text-xs font-mono text-white/90 font-bold">
                       {s.servers?.name} ({s.servers?.gpu_model})
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-gray-300">
+                    <td className="px-6 py-4 font-mono text-xs text-white font-bold">
                       <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-gray-500" />
+                        <Clock className="w-3.5 h-3.5 text-white/70" />
                         {s.total_minutes} min
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-bold text-white font-mono">
+                    <td className="px-6 py-4 font-extrabold text-white font-mono text-base">
                       ${Number(s.total_cost_usd || 0).toFixed(4)}
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
                           s.status === "ACTIVE"
-                            ? "bg-green-500/10 text-green-400 border border-green-500/30 animate-pulse"
-                            : "bg-gray-500/10 text-gray-400 border border-gray-500/30"
+                            ? "bg-green-500/20 text-green-300 border-green-400 animate-pulse"
+                            : "bg-gray-700 text-white border-gray-500"
                         }`}
                       >
                         {s.status}
@@ -128,9 +128,9 @@ export default function SessionsPage() {
                         <button
                           disabled={killingId === s.id}
                           onClick={() => handleKillSession(s.id)}
-                          className="px-3 py-1.5 bg-red-600/20 text-red-400 hover:bg-red-600/30 border border-red-500/30 rounded text-xs font-semibold transition inline-flex items-center gap-1.5"
+                          className="px-3.5 py-1.5 bg-red-600/30 text-red-300 hover:bg-red-600/50 border border-red-400 rounded-lg text-xs font-extrabold transition inline-flex items-center gap-1.5 shadow-sm"
                         >
-                          <AlertOctagon className="w-3.5 h-3.5" />
+                          <AlertOctagon className="w-4 h-4 text-white" />
                           Cortar Sesión
                         </button>
                       )}

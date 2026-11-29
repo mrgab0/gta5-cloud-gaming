@@ -27,33 +27,33 @@ export default function DashboardPage() {
       title: "Jugadores en Vivo",
       value: stats.activeSessions,
       icon: Gamepad2,
-      color: "text-green-400 bg-green-500/10 border-green-500/30",
+      color: "text-green-300 bg-green-500/20 border-green-400",
     },
     {
       title: "Warm Pool (GPUs Disponibles)",
       value: stats.idleServers,
       icon: Server,
-      color: "text-blue-400 bg-blue-500/10 border-blue-500/30",
+      color: "text-blue-300 bg-blue-500/20 border-blue-400",
     },
     {
       title: "Usuarios Registrados",
       value: stats.totalUsers,
       icon: Users,
-      color: "text-purple-400 bg-purple-500/10 border-purple-500/30",
+      color: "text-purple-300 bg-purple-500/20 border-purple-400",
     },
     {
       title: "Ingresos Totales (USD)",
       value: `$${stats.totalRevenue.toFixed(2)}`,
       icon: DollarSign,
-      color: "text-yellow-400 bg-yellow-500/10 border-yellow-500/30",
+      color: "text-yellow-300 bg-yellow-500/20 border-yellow-400",
     },
   ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-2xl font-bold text-white">Panel de Control General</h2>
-        <p className="text-sm text-gray-400 mt-1">
+        <h2 className="text-3xl font-extrabold text-white tracking-tight">Panel de Control General</h2>
+        <p className="text-sm text-white/90 font-medium mt-1">
           Estado en tiempo real de la plataforma Cloud Gaming en Vercel y TensorDock.
         </p>
       </div>
@@ -64,16 +64,16 @@ export default function DashboardPage() {
           return (
             <div
               key={i}
-              className="bg-dark-900 border border-dark-800 rounded-xl p-5 flex items-center justify-between"
+              className="bg-dark-900 border border-dark-700/80 rounded-xl p-5 flex items-center justify-between shadow-md"
             >
               <div>
-                <p className="text-xs font-medium text-gray-400">{card.title}</p>
-                <p className="text-2xl font-bold text-white mt-1.5">
+                <p className="text-xs font-bold text-white/80 uppercase tracking-wide">{card.title}</p>
+                <p className="text-3xl font-extrabold text-white mt-1.5">
                   {loading ? "..." : card.value}
                 </p>
               </div>
               <div className={`p-3 rounded-lg border ${card.color}`}>
-                <Icon className="w-5 h-5" />
+                <Icon className="w-5 h-5 text-white" />
               </div>
             </div>
           );
@@ -81,15 +81,15 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Status Notice */}
-      <div className="bg-dark-900 border border-dark-800 rounded-xl p-6">
-        <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-green-400" />
+      <div className="bg-dark-900 border border-dark-700/80 rounded-xl p-6 shadow-md">
+        <h3 className="font-bold text-white text-lg mb-2 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-green-400" />
           Estado del Matchmaker y Warm Pool
         </h3>
-        <p className="text-sm text-gray-400 leading-relaxed">
-          Los servidores marcados como <span className="text-blue-400 font-semibold">IDLE</span> están en standby
+        <p className="text-sm text-white/90 leading-relaxed font-medium">
+          Los servidores marcados como <span className="text-blue-300 font-bold bg-blue-500/20 px-2 py-0.5 rounded border border-blue-400">IDLE</span> están en standby
           recibiendo conexiones inmediatas vía Moonlight en &lt; 3 segundos. Al iniciar una sesión, la función
-          atómica de Supabase transfiere el servidor a <span className="text-green-400 font-semibold">IN_USE</span> y
+          atómica de Supabase transfiere el servidor a <span className="text-green-300 font-bold bg-green-500/20 px-2 py-0.5 rounded border border-green-400">IN_USE</span> y
           descuenta el saldo por minuto de forma blindada contra condiciones de carrera.
         </p>
       </div>

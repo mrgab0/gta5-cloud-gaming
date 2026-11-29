@@ -8,10 +8,7 @@ import {
   Cpu, 
   Sparkles, 
   Layers, 
-  Wallet, 
-  Server,
-  ExternalLink,
-  ChevronRight
+  Server
 } from "lucide-react";
 import { useLatencyBeacon, LatencyBadge } from "@/components/LatencyBeacon";
 import { WasmEmulatorModal } from "@/components/WasmEmulatorModal";
@@ -53,7 +50,7 @@ export default function StorefrontPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: "00000000-0000-0000-0000-000000000001", // Demo player wallet
+          userId: "00000000-0000-0000-0000-000000000001",
           gameId: game.id,
           preferredRegion: bestRegion,
         }),
@@ -85,25 +82,25 @@ export default function StorefrontPage() {
 
   return (
     <div className="space-y-10 pb-16">
-      {/* Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden border border-dark-800 bg-gradient-to-r from-dark-900 via-dark-850 to-dark-900 p-8 md:p-12 shadow-2xl">
+      {/* Hero Banner with Strong Contrast */}
+      <div className="relative rounded-3xl overflow-hidden border border-dark-700 bg-gradient-to-r from-dark-900 via-dark-850 to-dark-900 p-8 md:p-12 shadow-2xl">
         <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" /> Cloud Gaming LATAM v2.0
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-400 text-green-300 text-xs font-extrabold uppercase tracking-wider">
+            <Sparkles className="w-4 h-4 text-white" /> Cloud Gaming LATAM v2.0
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            Juega <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500">GTA V</span> y Triple-A en Cualquier PC.
+          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+            Juega <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-emerald-400">GTA V</span> y Triple-A en Cualquier PC.
           </h1>
-          <p className="text-gray-400 text-sm md:text-base leading-relaxed">
+          <p className="text-white text-base md:text-lg leading-relaxed font-medium">
             Streaming directo con decodificación por hardware, latencia ultra-baja y catálogo retro en navegador sin costo de servidor.
           </p>
           
-          {/* Latency stats bar */}
+          {/* Latency stats bar with pure white contrast */}
           <div className="pt-2 flex flex-wrap items-center gap-3">
-            <span className="text-xs text-gray-500 font-medium">Latencia hacia nodos:</span>
+            <span className="text-xs text-white font-bold uppercase tracking-wider">Latencia hacia nodos:</span>
             {regions.map((r) => (
-              <div key={r.id} className="flex items-center gap-1.5 bg-dark-950/80 px-2.5 py-1 rounded-lg border border-dark-800">
-                <span className="text-xs text-gray-300">{r.name}:</span>
+              <div key={r.id} className="flex items-center gap-2 bg-dark-950 px-3 py-1.5 rounded-lg border border-dark-700 shadow-sm">
+                <span className="text-xs text-white font-bold">{r.name}:</span>
                 <LatencyBadge ping={r.ping} status={r.status} />
               </div>
             ))}
@@ -121,35 +118,35 @@ export default function StorefrontPage() {
               <button
                 key={f.id}
                 onClick={() => setSelectedFilter(f.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
                   active
-                    ? "bg-green-600 text-white shadow-lg shadow-green-600/20"
-                    : "bg-dark-900 text-gray-400 hover:text-white hover:bg-dark-800 border border-dark-800"
+                    ? "bg-green-600 text-white shadow-lg shadow-green-600/30 border border-green-400"
+                    : "bg-dark-900 text-white hover:bg-dark-800 border border-dark-700"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 text-white" />
                 {f.label}
               </button>
             );
           })}
         </div>
 
-        <span className="text-xs text-gray-500 hidden md:block">
+        <span className="text-xs text-white/90 font-bold hidden md:block">
           Mostrando {games.length} títulos
         </span>
       </div>
 
-      {/* Game Grid */}
+      {/* Game Grid with Solid White Titles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {loading ? (
-          <div className="col-span-full py-16 text-center text-gray-500">
+          <div className="col-span-full py-16 text-center text-white font-bold text-base">
             Cargando catálogo con CDN ImageKit...
           </div>
         ) : (
           games.map((game) => (
             <div
               key={game.id}
-              className="group bg-dark-900 border border-dark-800 rounded-2xl overflow-hidden hover:border-green-500/40 transition-all duration-300 flex flex-col shadow-lg hover:-translate-y-1"
+              className="group bg-dark-900 border border-dark-700/80 rounded-2xl overflow-hidden hover:border-green-400 transition-all duration-300 flex flex-col shadow-xl hover:-translate-y-1"
             >
               {/* Banner Image */}
               <div className="relative aspect-[16/10] overflow-hidden bg-dark-950">
@@ -161,12 +158,12 @@ export default function StorefrontPage() {
                 />
                 <div className="absolute top-3 right-3">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                    className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider border shadow-md ${
                       game.execution_mode === "BROWSER_WASM"
-                        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                        ? "bg-emerald-500/30 text-emerald-300 border-emerald-400"
                         : game.execution_mode === "GPU_HIGH"
-                        ? "bg-purple-500/20 text-purple-400 border border-purple-500/40"
-                        : "bg-blue-500/20 text-blue-400 border border-blue-500/40"
+                        ? "bg-purple-500/30 text-purple-300 border-purple-400"
+                        : "bg-blue-500/30 text-blue-300 border-blue-400"
                     }`}
                   >
                     {game.execution_mode === "BROWSER_WASM" ? "GRATIS ($0)" : `$${game.hourly_rate_usd}/h`}
@@ -174,23 +171,23 @@ export default function StorefrontPage() {
                 </div>
               </div>
 
-              {/* Game Info */}
+              {/* Game Info with Ultra-Readable White Typography */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div>
-                  <h3 className="font-bold text-white text-base group-hover:text-green-400 transition">
+                  <h3 className="font-extrabold text-white text-lg group-hover:text-green-300 transition leading-snug">
                     {game.title}
                   </h3>
-                  <p className="text-xs text-gray-500 mt-1 flex items-center gap-1.5 font-mono">
-                    <Cpu className="w-3.5 h-3.5" /> Requisito: {game.min_gpu}
+                  <p className="text-xs text-white/90 font-bold mt-1.5 flex items-center gap-1.5 font-mono">
+                    <Cpu className="w-4 h-4 text-green-400" /> Requisito: {game.min_gpu}
                   </p>
                 </div>
 
                 <button
                   disabled={launchingId === game.id}
                   onClick={() => handlePlayGame(game)}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold bg-green-600 hover:bg-green-500 text-white transition shadow-md shadow-green-600/10 active:scale-95"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-extrabold bg-green-600 hover:bg-green-500 text-white transition shadow-lg shadow-green-600/20 active:scale-95 border border-green-400"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <Play className="w-4 h-4 fill-current text-white" />
                   {launchingId === game.id ? "Reservando GPU..." : "JUGAR AHORA"}
                 </button>
               </div>
@@ -209,40 +206,40 @@ export default function StorefrontPage() {
 
       {/* Session Connected Modal */}
       {sessionModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-dark-900 border border-dark-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-dark-900 border border-dark-700 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400">
-                <Server className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-green-500/20 border border-green-400 flex items-center justify-center text-green-300">
+                <Server className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-white text-base">GPU Asignada con Éxito</h3>
-                <p className="text-xs text-gray-400">{sessionModal.gameTitle}</p>
+                <h3 className="font-extrabold text-white text-lg">GPU Asignada con Éxito</h3>
+                <p className="text-sm text-white/90 font-medium">{sessionModal.gameTitle}</p>
               </div>
             </div>
 
-            <div className="bg-dark-950 p-4 rounded-xl space-y-2 border border-dark-800 text-xs font-mono">
+            <div className="bg-dark-950 p-4 rounded-xl space-y-2 border border-dark-700 text-sm font-mono">
               <div className="flex justify-between">
-                <span className="text-gray-500">Servidor:</span>
-                <span className="text-white">{sessionModal.server?.name}</span>
+                <span className="text-white/80 font-bold">Servidor:</span>
+                <span className="text-white font-extrabold">{sessionModal.server?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">IP de Transmisión:</span>
-                <span className="text-green-400">{sessionModal.server?.ip || "198.51.100.25"}</span>
+                <span className="text-white/80 font-bold">IP de Transmisión:</span>
+                <span className="text-green-300 font-extrabold">{sessionModal.server?.ip || "198.51.100.25"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Watchdog:</span>
-                <span className="text-yellow-400">Activo (Corte en 3s)</span>
+                <span className="text-white/80 font-bold">Watchdog:</span>
+                <span className="text-yellow-300 font-extrabold">Activo (Corte en 3s)</span>
               </div>
             </div>
 
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-xs text-white/90 leading-relaxed font-medium">
               Abre tu cliente <b>Moonlight</b> en Windows o Android, conecta a la IP indicada y disfruta del juego a 60 FPS con decodificación nativa.
             </p>
 
             <button
               onClick={() => setSessionModal(null)}
-              className="w-full py-2.5 bg-dark-800 hover:bg-dark-700 text-white rounded-xl text-xs font-semibold transition"
+              className="w-full py-3 bg-dark-800 hover:bg-dark-700 text-white rounded-xl text-sm font-extrabold transition border border-dark-600 shadow-md"
             >
               Entendido
             </button>
