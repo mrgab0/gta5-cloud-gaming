@@ -1,7 +1,7 @@
-"""TensorDock API Client for Programmatic Cloud Gaming Host Management.
+"""TensorDock API Client (v2) for Programmatic Cloud Gaming Host Management.
 
-Provides methods to query GPU stock, launch Windows instances, check statuses,
-and destroy instances to optimize hourly costs.
+Uses official v2 REST endpoints at https://dashboard.tensordock.com/api/v2
+with Bearer token authentication.
 """
 
 import json
@@ -13,20 +13,19 @@ from typing import Any, Dict, List, Optional
 
 class TensorDockError(Exception):
     """Custom exception for TensorDock API interactions."""
-
     pass
 
 
 class TensorDockClient:
-    """Client for TensorDock REST API v0."""
+    """Client for TensorDock REST API v2."""
 
-    BASE_URL = "https://marketplace.tensordock.com/api/v0"
+    BASE_URL = "https://dashboard.tensordock.com/api/v2"
 
-    def __init__(self, api_key: str, api_token: str) -> None:
-        if not api_key or not api_token:
-            raise ValueError("Both api_key and api_token are required.")
-        self.api_key = api_key
+    def __init__(self, api_token: str, api_key: Optional[str] = None) -> None:
+        if not api_token:
+            raise ValueError("api_token is required.")
         self.api_token = api_token
+        self.api_key = api_key
 
     def _request(
         self,
@@ -34,24 +33,18 @@ class TensorDockClient:
         method: str = "GET",
         data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Execute HTTP request to TensorDock API."""
+        """Execute HTTP request to TensorDock API v2."""
         url = f"{self.BASE_URL}/{endpoint.lstrip('/')}"
-        payload_dict = data.copy() if data else {}
-        # Ensure credentials are included
-        payload_dict["api_key"] = self.api_key
-        payload_dict["api_token"] = self.api_token
-
-        encoded_data = None
         headers = {
-            "User-Agent": "Antigravity-CloudGaming-Client/1.0",
+            "Authorization": f"Bearer {self.api_token}",
+            "Accept": "application/json",
+            "User-Agent": "Antigravity-CloudGaming-Client/2.0",
         }
 
-        if method == "GET":
-            query_string = urllib.parse.urlencode(payload_dict)
-            url = f"{url}?{query_string}"
-        else:
-            headers["Content-Type"] = "application/x-www-form-urlencoded"
-            encoded_data = urllib.parse.urlencode(payload_dict).encode("utf-8")
+        encoded_data = None
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+            encoded_data = json.dumps(data).encode("utf-8")
 
         req = urllib.request.Request(
             url=url, data=encoded_data, headers=headers, method=method
@@ -60,12 +53,9 @@ class TensorDockClient:
         try:
             with urllib.request.urlopen(req, timeout=30) as response:
                 raw_body = response.read().decode("utf-8")
-                result = json.loads(raw_body)
-                if not result.get("success", True):
-                    raise TensorDockError(
-                        result.get("error", "Unknown API error from TensorDock.")
-                    )
-                return result
+                if not raw_body:
+                    return {"success": True}
+                return json.loads(raw_body)
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8")
             raise TensorDockError(
@@ -78,61 +68,68 @@ class TensorDockClient:
 
     def list_instances(self) -> List[Dict[str, Any]]:
         """Retrieve all active and stopped VM instances."""
-        res = self._request("/client/instances", method="GET")
-        servers = res.get("servers", {})
-        if isinstance(servers, dict):
-            # API returns dict keyed by server id
-            return [{"id": k, **v} for k, v in servers.items()]
-        elif isinstance(servers, list):
-            return servers
+        res = self._request("/instances", method="GET")
+        data = res.get("data", [])
+        if isinstance(data, list):
+            instances = []
+            for item in data:
+                attr = item.get("attributes", {})
+                instances.append({
+                    "id": item.get("id"),
+                    "name": attr.get("name", item.get("name", "N/A")),
+                    "status": attr.get("status", item.get("status", "unknown")),
+                    "ip": attr.get("ip", attr.get("external_ip", "Pending")),
+                    "cost_per_hour": attr.get("cost_per_hour", "N/A"),
+                })
+            return instances
         return []
 
     def deploy_windows_host(
         self,
         name: str,
-        gpu_model: str = "rtx3060",
+        gpu_model: str = "geforcertx3060",
         gpu_count: int = 1,
         vcpus: int = 4,
         ram_gb: int = 16,
         storage_gb: int = 150,
-        operating_system: str = "Windows Server 2022 Datacenter",
-        location: Optional[str] = None,
+        image: str = "windows-server-2022",
+        location_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Deploy a new Windows GPU VM for Cloud Gaming."""
+        """Deploy a new Windows GPU VM for Cloud Gaming using v2 payload."""
         payload: Dict[str, Any] = {
-            "name": name,
-            "gpu_model": gpu_model,
-            "gpu_count": gpu_count,
-            "vcpus": vcpus,
-            "ram": ram_gb,
-            "storage": storage_gb,
-            "operating_system": operating_system,
+            "data": {
+                "type": "virtualmachine",
+                "attributes": {
+                    "name": name,
+                    "type": "virtualmachine",
+                    "image": image,
+                    "resources": {
+                        "vcpu_count": vcpus,
+                        "ram_gb": ram_gb,
+                        "storage_gb": storage_gb,
+                        "gpus": {
+                            gpu_model: {
+                                "count": gpu_count
+                            }
+                        }
+                    },
+                    "useDedicatedIp": True,
+                }
+            }
         }
-        if location:
-            payload["location"] = location
+        if location_id:
+            payload["data"]["attributes"]["location_id"] = location_id
 
-        return self._request("/client/deploy/single", method="POST", data=payload)
+        return self._request("/instances", method="POST", data=payload)
 
-    def perform_action(self, server_id: str, action: str) -> Dict[str, Any]:
-        """Perform lifecycle action on server: start, stop, reboot, delete."""
-        valid_actions = {"start", "stop", "reboot", "delete"}
-        if action not in valid_actions:
-            raise ValueError(f"Action must be one of {valid_actions}")
-
-        payload = {
-            "server": server_id,
-            "action": action,
-        }
-        return self._request("/client/action", method="POST", data=payload)
+    def start_instance(self, server_id: str) -> Dict[str, Any]:
+        """Start a stopped instance."""
+        return self._request(f"/instances/{server_id}/start", method="POST")
 
     def stop_instance(self, server_id: str) -> Dict[str, Any]:
         """Stop an instance to save on compute billing."""
-        return self.perform_action(server_id, "stop")
-
-    def start_instance(self, server_id: str) -> Dict[str, Any]:
-        """Start an existing stopped instance."""
-        return self.perform_action(server_id, "start")
+        return self._request(f"/instances/{server_id}/stop", method="POST")
 
     def destroy_instance(self, server_id: str) -> Dict[str, Any]:
         """Delete an instance permanently."""
-        return self.perform_action(server_id, "delete")
+        return self._request(f"/instances/{server_id}", method="DELETE")

@@ -1,8 +1,8 @@
 /**
- * TensorDock REST API Client for Vercel Serverless Functions.
+ * TensorDock REST API Client (v2) for Vercel Serverless Functions.
  */
 
-const TENSORDOCK_BASE_URL = "https://marketplace.tensordock.com/api/v0";
+const TENSORDOCK_BASE_URL = "https://dashboard.tensordock.com/api/v2";
 
 export interface TensorDockServer {
   id: string;
@@ -10,29 +10,22 @@ export interface TensorDockServer {
   status: string;
   ip?: string;
   cost_per_hour?: string;
-  specs?: {
-    gpu?: string;
-    vcpus?: number;
-    ram?: number;
-  };
 }
 
 export async function listTensorDockInstances(): Promise<TensorDockServer[]> {
-  const apiKey = process.env.TENSORDOCK_API_KEY;
   const apiToken = process.env.TENSORDOCK_API_TOKEN;
 
-  if (!apiKey || !apiToken) {
-    throw new Error("Missing TensorDock API credentials in environment variables.");
+  if (!apiToken) {
+    throw new Error("Missing TENSORDOCK_API_TOKEN in environment variables.");
   }
 
-  const query = new URLSearchParams({
-    api_key: apiKey,
-    api_token: apiToken,
-  });
-
-  const response = await fetch(`${TENSORDOCK_BASE_URL}/client/instances?${query.toString()}`, {
+  const response = await fetch(`${TENSORDOCK_BASE_URL}/instances`, {
     method: "GET",
-    headers: { "User-Agent": "Vercel-CloudGaming-Admin/1.0" },
+    headers: {
+      "Authorization": `Bearer ${apiToken}`,
+      "Accept": "application/json",
+      "User-Agent": "Vercel-CloudGaming-Admin/2.0",
+    },
     cache: "no-store",
   });
 
@@ -40,16 +33,20 @@ export async function listTensorDockInstances(): Promise<TensorDockServer[]> {
     throw new Error(`TensorDock API HTTP error: ${response.status} ${response.statusText}`);
   }
 
-  const data = await response.json();
-  if (data.servers && typeof data.servers === "object") {
-    return Object.entries(data.servers).map(([id, details]: [string, any]) => ({
-      id,
-      name: details.name || id,
-      status: details.status || "unknown",
-      ip: details.ip || details.external_ip || "Pending",
-      cost_per_hour: details.cost_per_hour || "N/A",
-      specs: details.specs,
-    }));
+  const resData = await response.json();
+  const instances = resData.data || [];
+
+  if (Array.isArray(instances)) {
+    return instances.map((item: any) => {
+      const attr = item.attributes || {};
+      return {
+        id: item.id || "N/A",
+        name: attr.name || item.name || "N/A",
+        status: attr.status || item.status || "unknown",
+        ip: attr.ip || attr.external_ip || "Pending",
+        cost_per_hour: attr.cost_per_hour || "N/A",
+      };
+    });
   }
 
   return [];
@@ -57,27 +54,37 @@ export async function listTensorDockInstances(): Promise<TensorDockServer[]> {
 
 export async function performServerAction(
   serverId: string,
-  action: "start" | "stop" | "reboot" | "delete"
+  action: "start" | "stop" | "delete"
 ): Promise<{ success: boolean; message?: string }> {
-  const apiKey = process.env.TENSORDOCK_API_KEY;
   const apiToken = process.env.TENSORDOCK_API_TOKEN;
 
-  const body = new URLSearchParams({
-    api_key: apiKey || "",
-    api_token: apiToken || "",
-    server: serverId,
-    action,
+  if (!apiToken) {
+    throw new Error("Missing TENSORDOCK_API_TOKEN in environment variables.");
+  }
+
+  let endpoint = `${TENSORDOCK_BASE_URL}/instances/${serverId}`;
+  let method = "POST";
+
+  if (action === "start") {
+    endpoint = `${endpoint}/start`;
+  } else if (action === "stop") {
+    endpoint = `${endpoint}/stop`;
+  } else if (action === "delete") {
+    method = "DELETE";
+  }
+
+  const response = await fetch(endpoint, {
+    method,
+    headers: {
+      "Authorization": `Bearer ${apiToken}`,
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+    },
   });
 
-  const response = await fetch(`${TENSORDOCK_BASE_URL}/client/action`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-  });
-
-  const data = await response.json();
-  if (!response.ok || !data.success) {
-    throw new Error(data.error || `Failed to perform ${action} on ${serverId}`);
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`TensorDock ${action} failed: ${response.status} ${errorText}`);
   }
 
   return { success: true };
