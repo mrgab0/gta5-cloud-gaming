@@ -15,9 +15,10 @@ export function Sidebar() {
   const pathname = usePathname();
 
   const links = [
+    { href: "/play", label: "Catálogo de Juegos", icon: Gamepad2 },
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/servers", label: "Flota de Servidores", icon: Server },
-    { href: "/sessions", label: "Sesiones en Vivo", icon: Gamepad2 },
+    { href: "/sessions", label: "Sesiones en Vivo", icon: Activity },
     { href: "/users", label: "Usuarios y Billeteras", icon: Users },
   ];
 
