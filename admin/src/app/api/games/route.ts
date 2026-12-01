@@ -104,7 +104,7 @@ export async function GET(req: NextRequest) {
 
     const transformedGames = (games || []).map((game) => ({
       ...game,
-      optimized_banner: buildImageKitUrl(game.imagekit_banner_url, 600, 80),
+      optimized_banner: game.imagekit_banner_url || "/placeholder-game.png",
     }));
 
     return NextResponse.json({ success: true, games: transformedGames });
