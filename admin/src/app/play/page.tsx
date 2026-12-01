@@ -32,6 +32,7 @@ export default function GeForceNowStorefront() {
   const [activeWasmGame, setActiveWasmGame] = useState<string | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
   const [sessionModal, setSessionModal] = useState<any | null>(null);
+  const [gameDetail, setGameDetail] = useState<any | null>(null);
 
   const { regions, bestRegion } = useLatencyBeacon();
   const activeRegion = regions.find((r) => r.id === bestRegion) || regions[0];
@@ -259,21 +260,21 @@ export default function GeForceNowStorefront() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {[1, 2, 3, 4].map((i) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="aspect-[16/10] rounded-xl bg-[#18181d] animate-pulse border border-white/10"
+                  className="aspect-[460/215] rounded-2xl bg-[#18181d] animate-pulse border border-white/10"
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
               {filteredGames.map((game, index) => (
                 <div
                   key={game.id}
-                  onClick={() => handlePlayGame(game)}
-                  className="group relative rounded-xl overflow-hidden bg-[#141418] border border-white/10 hover:border-[#76b900] transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_0_25px_rgba(118,185,0,0.2)]"
+                  onClick={() => setGameDetail(game)}
+                  className="group relative rounded-2xl overflow-hidden bg-[#141418] border border-white/10 hover:border-[#76b900] transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_0_30px_rgba(118,185,0,0.25)]"
                 >
                   {/* Poster Image */}
                   <div className="relative aspect-[460/215] overflow-hidden bg-black">
@@ -390,6 +391,187 @@ export default function GeForceNowStorefront() {
             >
               Close
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Game Detail Layer (GeForce NOW style) */}
+      {gameDetail && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-6 md:p-12"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGameDetail(null);
+          }}
+        >
+          <div
+            className="bg-[#0f0f13] border border-white/20 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-[0_0_60px_rgba(118,185,0,0.3)] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header: Big Banner */}
+            <div className="relative h-64 md:h-80 overflow-hidden">
+              <img
+                src={gameDetail.optimized_banner}
+                alt={gameDetail.title}
+                className="absolute inset-0 w-full h-full object-cover opacity-60"
+                loading="eager"
+                decoding="async"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f13] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#0f0f13]/80" />
+              <button
+                onClick={() => setGameDetail(null)}
+                className="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-black/60 backdrop-blur text-white flex items-center justify-center hover:bg-[#76b900] hover:text-black transition"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+              <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                <span className="px-3 py-1 rounded bg-[#76b900] text-black text-[11px] font-black uppercase tracking-wider">
+                  {gameDetail.store || "Steam"}
+                </span>
+                <span
+                  className={`px-3 py-1 rounded text-[11px] font-black uppercase tracking-wider border ${
+                    gameDetail.is_free_to_play ? "bg-[#76b900] text-black border-[#76b900]" : "bg-black/60 text-white border-white/20"
+                  }`}
+                >
+                  {gameDetail.execution_mode === "BROWSER_WASM"
+                    ? "FREE • WASM"
+                    : gameDetail.is_free_to_play
+                    ? `F2P • $${gameDetail.hourly_rate_usd}/HR`
+                    : `$${gameDetail.hourly_rate_usd}/HR`}
+                </span>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {/* Left Column: Info */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
+                  <span className="px-3 py-1.5 rounded-xl bg-[#1a1a20] border border-white/10 text-[#76b900] text-[11px] font-black uppercase tracking-wider">
+                    RTX ON
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-[#1a1a20] border border-white/10 text-white text-[11px] font-black uppercase tracking-wider">
+                    1080p • 60 FPS
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-[#1a1a20] border border-white/10 text-white text-[11px] font-black uppercase tracking-wider">
+                    NVENC Low Latency
+                  </span>
+                </div>
+
+                <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
+                  {gameDetail.title}
+                </h2>
+
+                <p className="text-white/80 text-lg font-medium leading-relaxed">
+                  {gameDetail.description}
+                </p>
+
+                <div className="bg-[#1a1a20] border border-white/10 rounded-2xl p-6 space-y-4">
+                  <div className="flex justify-between items-center border-b border-white/5 pb-3">
+                    <span className="text-white/60 text-sm font-semibold">Execution Mode</span>
+                    <span className="text-white font-bold text-sm capitalize">{gameDetail.execution_mode}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-white/5 pb-3">
+                    <span className="text-white/60 text-sm font-semibold">Minimum GPU</span>
+                    <span className="text-white font-bold text-sm">{gameDetail.min_gpu}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-white/5 pb-3">
+                    <span className="text-white/60 text-sm font-semibold">Store</span>
+                    <span className="text-white font-bold text-sm">{gameDetail.store}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-white/60 text-sm font-semibold">Hourly Rate</span>
+                    <span className="text-[#76b900] font-black text-lg">
+                      ${gameDetail.hourly_rate_usd}/hr
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 pt-2">
+                  {gameDetail.execution_mode === "BROWSER_WASM" ? (
+                    <button
+                      onClick={() => {
+                        setGameDetail(null);
+                        setActiveWasmGame(gameDetail.title);
+                      }}
+                      className="flex-1 py-4 rounded-xl bg-[#76b900] hover:bg-[#86d100] text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(118,185,0,0.4)] transition"
+                    >
+                      PLAY IN BROWSER
+                    </button>
+                  ) : (
+                    <button
+                      disabled={launchingId === gameDetail.id}
+                      onClick={() => {
+                        setGameDetail(null);
+                        handlePlayGame(gameDetail);
+                      }}
+                      className="flex-1 py-4 rounded-xl bg-[#76b900] hover:bg-[#86d100] text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(118,185,0,0.4)] transition disabled:opacity-50"
+                    >
+                      {launchingId === gameDetail.id ? "Connecting..." : "PLAY NOW ON CLOUD"}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setGameDetail(null)}
+                    className="flex-1 py-4 rounded-xl bg-[#1a1a20] hover:bg-[#23232a] border border-white/15 text-white font-bold text-sm uppercase tracking-wider transition"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Quick Stats */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="bg-[#1a1a20] border border-white/10 rounded-2xl p-6 space-y-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#76b900]/20 flex items-center justify-center">
+                      <Monitor className="w-5 h-5 text-[#76b900]" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-white/60 font-bold uppercase tracking-wider">Stream Quality</p>
+                      <p className="text-white font-bold">1080p @ 60 FPS</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#76b900]/20 flex items-center justify-center">
+                      <Zap className="w-5 h-5 text-[#76b900]" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-white/60 font-bold uppercase tracking-wider">Latency</p>
+                      <p className="text-white font-bold">{activeRegion?.ping || "—"} ms</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#76b900]/20 flex items-center justify-center">
+                      <ShieldCheck className="w-5 h-5 text-[#76b900]" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-white/60 font-bold uppercase tracking-wider">Protection</p>
+                      <p className="text-white font-bold">3s Auto-Stop</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#1a1a20] border border-white/10 rounded-2xl p-6">
+                  <p className="text-xs text-white/60 font-bold uppercase tracking-wider mb-3">Recommended Rig</p>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-white/60">GPU</span>
+                      <span className="text-white font-bold">{gameDetail.min_gpu}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-white/60">Client</span>
+                      <span className="text-white font-bold">Moonlight App</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-white/60">Connection</span>
+                      <span className="text-white font-bold">Ethernet / 5GHz WiFi</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
