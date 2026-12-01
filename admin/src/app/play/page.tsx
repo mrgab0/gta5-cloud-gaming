@@ -264,7 +264,7 @@ export default function GeForceNowStorefront() {
                   className="group relative rounded-xl overflow-hidden bg-[#141418] border border-white/10 hover:border-[#76b900] transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_0_25px_rgba(118,185,0,0.2)]"
                 >
                   {/* Poster Image */}
-                  <div className="relative aspect-[16/10] overflow-hidden bg-black">
+                  <div className="relative aspect-[460/215] overflow-hidden bg-black">
                     <img
                       src={game.optimized_banner}
                       alt={game.title}
