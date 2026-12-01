@@ -272,47 +272,56 @@ const DEFAULT_GAMES = [
 ];
 
 export async function GET(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const mode = searchParams.get("mode");
+  const { searchParams } = new URL(req.url);
+  const mode = searchParams.get("mode");
 
+  let games: any[] = [];
+
+  try {
     let query = supabaseAdmin.from("games").select("*").eq("is_active", true);
 
     if (mode && ["BROWSER_WASM", "CPU_ONLY", "GPU_MID", "GPU_HIGH"].includes(mode)) {
       query = query.eq("execution_mode", mode);
     }
 
-    let { data: games, error } = await query.order("hourly_rate_usd", { ascending: false });
-
+    const { data, error } = await query.order("hourly_rate_usd", { ascending: false });
     if (error) throw error;
+    games = data || [];
 
     // Auto-seed or upsert full F2P + AAA catalog if fewer than 10 games exist
-    if (!games || games.length < 10) {
+    if (games.length < 10) {
       const { data: seeded, error: seedErr } = await supabaseAdmin
         .from("games")
         .upsert(DEFAULT_GAMES, { onConflict: "slug" })
         .select("*");
-      if (!seedErr && seeded) {
+      if (!seedErr && seeded && seeded.length > 0) {
         games = seeded;
       }
     }
-
-    const transformedGames = (games || []).map((game) => {
-      const meta = GAME_META_BY_SLUG[game.slug] || {
-        store: "Steam",
-        genre: "Action",
-        is_free_to_play: Number(game.hourly_rate_usd) === 0,
-        description: "Cloud-ready PC title.",
-      };
-      return {
-        ...game,
-        ...meta,
-        optimized_banner: game.imagekit_banner_url || "/placeholder-game.png",
-      };
-    });
-
-    return NextResponse.json({ success: true, games: transformedGames });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (err) {
+    console.warn("Supabase games fetch failed, using built-in catalog fallback:", err);
   }
+
+  // Fallback to built-in catalog if DB is unavailable or empty
+  if (!games || games.length === 0) {
+    games = DEFAULT_GAMES.filter(
+      (g) => !mode || g.execution_mode === mode
+    ).map((g) => ({ id: g.slug, ...g }));
+  }
+
+  const transformedGames = games.map((game) => {
+    const meta = GAME_META_BY_SLUG[game.slug] || {
+      store: "Steam",
+      genre: "Action",
+      is_free_to_play: Number(game.hourly_rate_usd) === 0,
+      description: "Cloud-ready PC title.",
+    };
+    return {
+      ...game,
+      ...meta,
+      optimized_banner: game.imagekit_banner_url || "/placeholder-game.png",
+    };
+  });
+
+  return NextResponse.json({ success: true, games: transformedGames });
 }
