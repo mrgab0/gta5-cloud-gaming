@@ -276,30 +276,29 @@ export default function GeForceNowStorefront() {
                   onClick={() => setGameDetail(game)}
                   className="group relative rounded-2xl overflow-hidden bg-[#141418] border border-white/10 hover:border-[#76b900] transition-all duration-300 cursor-pointer shadow-lg hover:shadow-[0_0_30px_rgba(118,185,0,0.25)]"
                 >
-                  {/* Poster Image */}
-                  <div className="relative aspect-[460/215] overflow-hidden bg-black">
+                  {/* Poster Image - full visible, no crop */}
+                  <div className="relative aspect-[460/215] bg-transparent flex items-center justify-center">
                     <img
                       src={game.optimized_banner}
                       alt={game.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                       loading={index < 12 ? "eager" : "lazy"}
                       fetchPriority={index < 4 ? "high" : "low"}
                       width={460}
                       height={215}
                       decoding="async"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141418] via-transparent to-black/40" />
 
-                    {/* Top Badges */}
+                    {/* Top Badges (translúcidos, sin oscurecer la imagen) */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
-                      <span className="px-2 py-0.5 rounded bg-black/85 text-white text-[10px] font-black uppercase tracking-wider border border-white/20">
+                      <span className="px-2 py-0.5 rounded bg-black/30 text-white text-[10px] font-black uppercase tracking-wider border border-white/20 backdrop-blur-sm">
                         {game.store || "Steam"}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border backdrop-blur-sm ${
                           game.is_free_to_play
-                            ? "bg-[#76b900] text-black"
-                            : "bg-black/80 text-white border border-white/25"
+                            ? "bg-[#76b900]/90 text-black border-[#76b900]"
+                            : "bg-white/10 text-white border-white/20"
                         }`}
                       >
                         {game.execution_mode === "BROWSER_WASM"
@@ -307,14 +306,6 @@ export default function GeForceNowStorefront() {
                           : game.is_free_to_play
                           ? `F2P • $${game.hourly_rate_usd}/HR`
                           : `$${game.hourly_rate_usd}/HR`}
-                      </span>
-                    </div>
-
-                    {/* Hover Play Overlay */}
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-5 py-2.5 rounded-lg bg-[#76b900] text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl transform scale-95 group-hover:scale-100 transition">
-                        <Play className="w-4 h-4 fill-black text-black" />
-                        {launchingId === game.id ? "Starting..." : "Play"}
                       </span>
                     </div>
                   </div>
