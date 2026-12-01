@@ -14,6 +14,10 @@ import {
 export function Sidebar() {
   const pathname = usePathname();
 
+  if (pathname === "/play") {
+    return null;
+  }
+
   const links = [
     { href: "/play", label: "Catálogo de Juegos", icon: Gamepad2 },
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
