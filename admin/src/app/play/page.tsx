@@ -162,6 +162,11 @@ export default function GeForceNowStorefront() {
               src={featuredGame.optimized_banner}
               alt={featuredGame.title}
               className="absolute inset-0 w-full h-full object-cover opacity-55"
+              loading="eager"
+              fetchPriority="high"
+              width={1200}
+              height={675}
+              decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/65 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0e] via-[#0b0b0e]/50 to-transparent" />
@@ -264,7 +269,7 @@ export default function GeForceNowStorefront() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {filteredGames.map((game) => (
+              {filteredGames.map((game, index) => (
                 <div
                   key={game.id}
                   onClick={() => handlePlayGame(game)}
@@ -276,7 +281,11 @@ export default function GeForceNowStorefront() {
                       src={game.optimized_banner}
                       alt={game.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
+                      loading={index < 12 ? "eager" : "lazy"}
+                      fetchPriority={index < 4 ? "high" : "low"}
+                      width={460}
+                      height={215}
+                      decoding="async"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#141418] via-transparent to-black/40" />
 
