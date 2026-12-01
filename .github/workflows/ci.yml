@@ -69,13 +69,14 @@ jobs:
           $scripts = @(
             "host-setup/setup-host.ps1",
             "host-setup/optimize-windows.ps1",
-            "host-setup/install-virtual-display.ps1"
+            "host-setup/install-virtual-display.ps1",
+            "host-setup/watchdog.ps1"
           )
           foreach ($script in $scripts) {
             $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$errors)
             if ($errors.Count -gt 0) {
-              Write-Error "Syntax errors found in $script: $($errors -join '; ')"
+              Write-Error "Syntax errors found in ${script}: $($errors -join '; ')"
             } else {
               Write-Host "[OK] $script syntax is valid." -ForegroundColor Green
             }
