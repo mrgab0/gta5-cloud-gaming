@@ -16,13 +16,19 @@ import {
 } from "lucide-react";
 import { useLatencyBeacon, LatencyBadge } from "@/components/LatencyBeacon";
 import { WasmEmulatorModal } from "@/components/WasmEmulatorModal";
+import { CATALOG_GAMES } from "@/data/games-catalog";
+
+const INITIAL_GAMES = CATALOG_GAMES.map((g) => ({
+  ...g,
+  optimized_banner: g.imagekit_banner_url,
+}));
 
 export default function GeForceNowStorefront() {
-  const [games, setGames] = useState<any[]>([]);
+  const [games, setGames] = useState<any[]>(INITIAL_GAMES);
   const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
   const [selectedStore, setSelectedStore] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [activeWasmGame, setActiveWasmGame] = useState<string | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
   const [sessionModal, setSessionModal] = useState<any | null>(null);
@@ -31,13 +37,14 @@ export default function GeForceNowStorefront() {
   const activeRegion = regions.find((r) => r.id === bestRegion) || regions[0];
 
   useEffect(() => {
-    setLoading(true);
     fetch("/api/games")
       .then((res) => res.json())
       .then((data) => {
-        if (data.success) setGames(data.games || []);
+        if (data.success && Array.isArray(data.games) && data.games.length > 0) {
+          setGames(data.games);
+        }
       })
-      .finally(() => setLoading(false));
+      .catch(() => {});
   }, []);
 
   const filteredGames = useMemo(() => {
