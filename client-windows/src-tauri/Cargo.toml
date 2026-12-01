@@ -1,0 +1,20 @@
+[package]
+name = "cloudnow-client"
+version = "1.0.0"
+description = "Cloud Gaming Client for Windows"
+edition = "2021"
+rust-version = "1.70"
+
+[dependencies]
+tauri = { version = "2", features = ["shell-open", "dialog-open", "fs-read", "fs-write"] }
+tauri-build = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 4
+opt-level = "z"
+strip = true
+lto = true
+panic = "abort"

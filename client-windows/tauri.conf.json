@@ -1,0 +1,47 @@
+{
+  "productName": "CloudNow",
+  "version": "1.0.0",
+  "identifier": "com.cloudnow.client",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../src-tauri/gen/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CloudNow - Cloud Gaming",
+        "width": 1280,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": ["'self'", "https://gta5-cloud-gaming-gabriel-cavaneris-projects.vercel.app"],
+        "connect-src": [
+          "'self'",
+          "https://gta5-cloud-gaming-gabriel-cavaneris-projects.vercel.app",
+          "ws://localhost:*",
+          "wss://gta5-cloud-gaming-gabriel-cavaneris-projects.vercel.app"
+        ],
+        "img-src": ["'self'", "https:", "data:"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "script-src": ["'self'"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
