@@ -20,6 +20,7 @@ import { WasmEmulatorModal } from "@/components/WasmEmulatorModal";
 export default function GeForceNowStorefront() {
   const [games, setGames] = useState<any[]>([]);
   const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
+  const [selectedStore, setSelectedStore] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeWasmGame, setActiveWasmGame] = useState<string | null>(null);
@@ -42,12 +43,14 @@ export default function GeForceNowStorefront() {
   const filteredGames = useMemo(() => {
     return games.filter((g) => {
       const matchesTier = selectedFilter === "ALL" || g.execution_mode === selectedFilter;
+      const matchesStore = selectedStore === "ALL" || g.store === selectedStore;
       const matchesSearch =
         !searchQuery.trim() ||
-        g.title.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesTier && matchesSearch;
+        g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (g.genre && g.genre.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesTier && matchesStore && matchesSearch;
     });
-  }, [games, selectedFilter, searchQuery]);
+  }, [games, selectedFilter, selectedStore, searchQuery]);
 
   const featuredGame =
     games.find((g) => g.slug === "gta-v") || games[0] || null;
@@ -214,6 +217,21 @@ export default function GeForceNowStorefront() {
               );
             })}
           </div>
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {["ALL", "Steam", "Epic Games", "Ubisoft", "Browser WASM"].map((st) => (
+              <button
+                key={st}
+                onClick={() => setSelectedStore(st)}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition whitespace-nowrap ${
+                  selectedStore === st
+                    ? "bg-white text-black"
+                    : "bg-[#18181d] text-white/80 hover:text-white border border-white/10"
+                }`}
+              >
+                {st === "ALL" ? "All Stores" : st}
+              </button>
+            ))}
+          </div>
           <span className="text-xs font-bold text-white/80">
             {filteredGames.length} Titles Available
           </span>
@@ -255,17 +273,22 @@ export default function GeForceNowStorefront() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#141418] via-transparent to-black/40" />
 
-                    {/* Top Badge */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    {/* Top Badges */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
+                      <span className="px-2 py-0.5 rounded bg-black/85 text-white text-[10px] font-black uppercase tracking-wider border border-white/20">
+                        {game.store || "Steam"}
+                      </span>
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                          game.execution_mode === "BROWSER_WASM"
+                          game.is_free_to_play
                             ? "bg-[#76b900] text-black"
                             : "bg-black/80 text-white border border-white/25"
                         }`}
                       >
                         {game.execution_mode === "BROWSER_WASM"
                           ? "FREE • WASM"
+                          : game.is_free_to_play
+                          ? `F2P • $${game.hourly_rate_usd}/HR`
                           : `$${game.hourly_rate_usd}/HR`}
                       </span>
                     </div>
@@ -287,7 +310,7 @@ export default function GeForceNowStorefront() {
                       </h3>
                       <p className="text-xs text-white/70 font-semibold flex items-center gap-1 mt-0.5">
                         <Cpu className="w-3 h-3 text-[#76b900]" />
-                        {game.min_gpu}
+                        {game.genre ? `${game.genre} • ${game.min_gpu}` : game.min_gpu}
                       </p>
                     </div>
                     <Sparkles className="w-4 h-4 text-white/30 group-hover:text-[#76b900] shrink-0 transition" />
