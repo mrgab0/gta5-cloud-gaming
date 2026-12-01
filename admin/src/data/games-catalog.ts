@@ -8,6 +8,7 @@ export interface CatalogGame {
   imagekit_banner_url: string;
   min_gpu: string;
   hourly_rate_usd: number;
+  fps_limit: number;
   is_active: boolean;
   store: "Steam" | "Epic Games" | "Ubisoft" | "Browser WASM";
   genre: string;
@@ -306,6 +307,61 @@ const RAW_CATALOG: RawEntry[] = [
 const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800";
 const WASM_IMAGE = "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800";
 
+const FPS_MAP: Record<string, number> = {
+  "Counter-Strike 2": 240,
+  "Valorant": 240,
+  "Dota 2": 144,
+  "League of Legends": 144,
+  "Rocket League": 144,
+  "Fortnite": 144,
+  "Apex Legends": 144,
+  "Warframe": 144,
+  "Overwatch 2": 144,
+  "Splitgate": 144,
+  "Team Fortress 2": 144,
+  "Grand Theft Auto V": 60,
+  "Cyberpunk 2077": 60,
+  "Red Dead Redemption 2": 60,
+  "Elden Ring": 60,
+  "Baldur's Gate 3": 60,
+  "The Witcher 3: Wild Hunt": 60,
+  "Forza Horizon 5": 60,
+  "Hogwarts Legacy": 60,
+  "Alan Wake 2": 60,
+  "Star Wars Jedi: Survivor": 60,
+  "Helldivers 2": 60,
+  "Resident Evil 4": 60,
+  "Monster Hunter: World": 60,
+  "Devil May Cry 5": 60,
+  "Street Fighter 6": 60,
+  "TEKKEN 8": 60,
+  "Mortal Kombat 1": 60,
+  "Black Myth: Wukong": 60,
+  "PUBG: BATTLEGROUNDS": 144,
+  "Destiny 2": 144,
+  "Call of Duty: Warzone": 144,
+  "Halo Infinite": 144,
+  "Marvel Rivals": 144,
+  "Delta Force": 144,
+  "Once Human": 144,
+  "Throne and Liberty": 144,
+  "The First Descendant": 144,
+  "Vigor": 144,
+  "Arena Breakout: Infinite": 144,
+  "Shatterline": 144,
+  "Super People": 144,
+  "Bloodhunt": 144,
+  "THE FINALS": 144,
+  "Naraka: Bladepoint": 144,
+  "Lost Ark": 144,
+  "Phantasy Star Online 2 New Genesis": 144,
+  "Tower of Fantasy": 144,
+  "Genshin Impact": 60,
+  "Honkai: Star Rail": 60,
+  "Wuthering Waves": 60,
+  "Zenless Zone Zero": 60,
+};
+
 function toSlug(title: string): string {
   return title
     .toLowerCase()
@@ -330,6 +386,7 @@ export const CATALOG_GAMES: CatalogGame[] = RAW_CATALOG.map(
         : FALLBACK_IMAGE,
       min_gpu: minGpu,
       hourly_rate_usd: rate,
+      fps_limit: FPS_MAP[title] ?? 60,
       is_active: true,
       store,
       genre,

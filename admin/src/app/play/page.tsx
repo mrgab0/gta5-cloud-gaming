@@ -201,9 +201,16 @@ export default function GeForceNowStorefront() {
                   <Play className="w-4 h-4 fill-black text-black" />
                   {launchingId === featuredGame.id ? "Connecting..." : "PLAY NOW"}
                 </button>
-                <span className="text-sm font-bold text-white/90">
-                  ${featuredGame.hourly_rate_usd}/hr
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1">
+                    <div className="w-2 h-4 bg-[#76b900] rounded"></div>
+                    <div className="w-2 h-3 bg-[#76b900] rounded opacity-80"></div>
+                    <div className="w-2 h-2 bg-[#76b900] rounded opacity-60"></div>
+                  </div>
+                  <span className="text-sm font-bold text-white/90">
+                    {featuredGame.fps_limit || 60} FPS
+                  </span>
+                </div>
               </div>
             </div>
           </section>
@@ -289,24 +296,16 @@ export default function GeForceNowStorefront() {
                       decoding="async"
                     />
 
-                    {/* Top Badges (translúcidos, sin oscurecer la imagen) */}
+                    {/* Top Badges: Store + battery bars */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
                       <span className="px-2 py-0.5 rounded bg-black/30 text-white text-[10px] font-black uppercase tracking-wider border border-white/20 backdrop-blur-sm">
                         {game.store || "Steam"}
                       </span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border backdrop-blur-sm ${
-                          game.is_free_to_play
-                            ? "bg-[#76b900]/90 text-black border-[#76b900]"
-                            : "bg-white/10 text-white border-white/20"
-                        }`}
-                      >
-                        {game.execution_mode === "BROWSER_WASM"
-                          ? "FREE • WASM"
-                          : game.is_free_to_play
-                          ? `F2P • $${game.hourly_rate_usd}/HR`
-                          : `$${game.hourly_rate_usd}/HR`}
-                      </span>
+                      <div className="flex gap-1">
+                        <div className="w-2 h-4 bg-[#76b900] rounded"></div>
+                        <div className="w-2 h-3 bg-[#76b900] rounded opacity-80"></div>
+                        <div className="w-2 h-2 bg-[#76b900] rounded opacity-60"></div>
+                      </div>
                     </div>
                   </div>
 
@@ -318,7 +317,7 @@ export default function GeForceNowStorefront() {
                       </h3>
                       <p className="text-xs text-white/70 font-semibold flex items-center gap-1 mt-0.5">
                         <Cpu className="w-3 h-3 text-[#76b900]" />
-                        {game.genre ? `${game.genre} • ${game.min_gpu}` : game.min_gpu}
+                        {game.genre ? `${game.genre} • ${game.min_gpu} a ${game.fps_limit || 60} FPS` : `${game.min_gpu} a ${game.fps_limit || 60} FPS`}
                       </p>
                     </div>
                     <Sparkles className="w-4 h-4 text-white/30 group-hover:text-[#76b900] shrink-0 transition" />
@@ -421,16 +420,13 @@ export default function GeForceNowStorefront() {
                 <span className="px-3 py-1 rounded bg-[#76b900] text-black text-[11px] font-black uppercase tracking-wider">
                   {gameDetail.store || "Steam"}
                 </span>
-                <span
-                  className={`px-3 py-1 rounded text-[11px] font-black uppercase tracking-wider border ${
-                    gameDetail.is_free_to_play ? "bg-[#76b900] text-black border-[#76b900]" : "bg-black/60 text-white border-white/20"
-                  }`}
-                >
-                  {gameDetail.execution_mode === "BROWSER_WASM"
-                    ? "FREE • WASM"
-                    : gameDetail.is_free_to_play
-                    ? `F2P • $${gameDetail.hourly_rate_usd}/HR`
-                    : `$${gameDetail.hourly_rate_usd}/HR`}
+                <div className="flex gap-1">
+                  <div className="w-2 h-4 bg-[#76b900] rounded"></div>
+                  <div className="w-2 h-3 bg-[#76b900] rounded opacity-80"></div>
+                  <div className="w-2 h-2 bg-[#76b900] rounded opacity-60"></div>
+                </div>
+                <span className="px-3 py-1 rounded text-[11px] font-black uppercase tracking-wider border border-white/20 bg-black/40">
+                  {gameDetail.fps_limit || 60} FPS
                 </span>
               </div>
             </div>
@@ -473,9 +469,9 @@ export default function GeForceNowStorefront() {
                     <span className="text-white font-bold text-sm">{gameDetail.store}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-white/60 text-sm font-semibold">Hourly Rate</span>
+                    <span className="text-white/60 text-sm font-semibold">Max FPS</span>
                     <span className="text-[#76b900] font-black text-lg">
-                      ${gameDetail.hourly_rate_usd}/hr
+                      {gameDetail.fps_limit || 60} FPS
                     </span>
                   </div>
                 </div>

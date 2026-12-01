@@ -8,7 +8,8 @@ import {
   Gamepad2, 
   Users, 
   Activity, 
-  ShieldAlert
+  ShieldAlert,
+  Cpu
 } from "lucide-react";
 
 export function Sidebar() {
@@ -24,6 +25,7 @@ export function Sidebar() {
     { href: "/servers", label: "Flota de Servidores", icon: Server },
     { href: "/sessions", label: "Sesiones en Vivo", icon: Activity },
     { href: "/users", label: "Usuarios y Billeteras", icon: Users },
+    { href: "/games", label: "Juegos y Precios", icon: Cpu },
   ];
 
   return (
