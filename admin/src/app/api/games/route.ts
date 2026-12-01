@@ -3,20 +3,6 @@ import { supabaseAdmin } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-/**
- * ImageKit CDN Helper
- * Transforms banner URLs into optimized WebP/AVIF images with automatic responsive sizing.
- */
-export function buildImageKitUrl(pathOrUrl: string, width = 600, quality = 80): string {
-  const imageKitEndpoint = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT || "https://ik.imagekit.io/cloudgaming";
-  
-  if (!pathOrUrl) return "/placeholder-game.png";
-  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
-    return `${imageKitEndpoint}/tr:w-${width},q-${quality},f-auto/${encodeURIComponent(pathOrUrl)}`;
-  }
-  return `${imageKitEndpoint}/tr:w-${width},q-${quality},f-auto/${pathOrUrl.replace(/^\//, "")}`;
-}
-
 // Seed catalog if empty
 const DEFAULT_GAMES = [
   {
