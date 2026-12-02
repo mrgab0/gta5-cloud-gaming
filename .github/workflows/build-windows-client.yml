@@ -27,13 +27,15 @@ jobs:
 
       - name: Download embedded Moonlight portable binaries
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if (Test-Path "client-windows/scripts/download-moonlight.ps1") {
-            cd client-windows
-            .\scripts\download-moonlight.ps1
-          } else {
-            Write-Host "download-moonlight.ps1 not found, skipping."
-          }
+          $binDir = "client-windows/src-tauri/resources/moonlight/bin"
+          New-Item -ItemType Directory -Path $binDir -Force | Out-Null
+          $zipPath = "$env:TEMP/MoonlightPortable.zip"
+          gh release download -R moonlight-stream/moonlight-qt -p "MoonlightPortable-x64-*.zip" -O $zipPath --clobber
+          Expand-Archive -Path $zipPath -DestinationPath $binDir -Force
+          Get-ChildItem $binDir | Select-Object Name
 
       - name: Install dependencies & Build Tauri app
         working-directory: ./client-windows
