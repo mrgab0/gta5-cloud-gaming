@@ -1,9 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::{Command, State, Manager};
 use serde::{Deserialize, Serialize};
-use std::sync::Mutex;
 use std::process::Command as StdCommand;
+use tauri::{command, generate_context, generate_handler, Builder, State};
 
 #[derive(Clone, Serialize, Deserialize)]
 struct GameSession {
@@ -15,56 +14,60 @@ struct GameSession {
 
 #[derive(Default)]
 struct AppState {
-    current_session: Mutex<Option<GameSession>>,
+    current_session: std::sync::Mutex<Option<GameSession>>,
 }
 
-// Comando: conectar al host de streaming usando Moonlight si está instalado
-#[tauri::command]
+#[command]
 fn launch_moonlight(state: State<'_, AppState>, ip: String) -> Result<String, String> {
-    // Guardar sesión en estado
     let session = GameSession {
         server_ip: ip.clone(),
         server_name: ip.clone(),
         session_id: format!("{}-{}", ip, std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
+            .map_err(|e| e.to_string())?
             .as_secs()),
         game_title: String::from("Cloud Game"),
     };
-    *state.current_session.lock().unwrap() = Some(session.clone());
+    *state.current_session.lock().map_err(|e| e.to_string())? = Some(session.clone());
 
-    // Intentar lanzar Moonlight (cliente instalado en Windows)
-    // Si no está instalado, se muestra un error amigable para instalarlo
     let output = StdCommand::new("moonlight")
         .args(&["stream", &ip])
-        .output();
+        .output()
+        .map_err(|e| format!("No se pudo ejecutar Moonlight: {}", e))?;
 
-    match output {
-        Ok(_) => Ok(format!("Moonlight lanzado hacia {}", ip)),
-        Err(e) => Err(format!("Moonlight no está instalado o no se encontró en PATH: {}", e)),
+    if output.status.success() {
+        Ok(format!("Moonlight lanzado hacia {}", ip))
+    } else {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        Err(format!("Moonlight terminó con error: {}", stderr))
     }
 }
 
-#[tauri::command]
-fn get_current_session(state: State<'_, AppState>) -> Option<GameSession> {
-    state.current_session.lock().unwrap().clone()
+#[command]
+fn get_current_session(state: State<'_, AppState>) -> Result<String, String> {
+    let session = state.current_session.lock().map_err(|e| e.to_string())?;
+    match &*session {
+        Some(s) => serde_json::to_string(s).map_err(|e: serde_json::Error| e.to_string()),
+        None => Ok(String::new()),
+    }
 }
 
-#[tauri::command]
+#[command]
 fn stop_session() -> Result<String, String> {
-    // Enviar señal de cierre al proceso de moonlight si es posible
-    // Por ahora devolvemos éxito; en siguiente etapa se integra con watchdog
+    let _ = StdCommand::new("taskkill")
+        .args(&["/F", "/IM", "moonlight.exe"])
+        .output();
     Ok(String::from("Sesión detenida"))
 }
 
 fn main() {
-    tauri::Builder::default()
+    Builder::default()
         .manage(AppState::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(generate_handler![
             launch_moonlight,
             get_current_session,
             stop_session
         ])
-        .run(tauri::generate_context!())
+        .run(generate_context!())
         .expect("error while running tauri application");
 }
