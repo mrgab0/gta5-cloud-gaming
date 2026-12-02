@@ -1,0 +1,52 @@
+name: Build Windows Client (CloudNow)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'client-windows/**'
+      - '.github/workflows/build-windows-client.yml'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Build Tauri Windows Installer (.exe / .msi)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Download embedded Moonlight portable binaries
+        shell: pwsh
+        run: |
+          if (Test-Path "client-windows/scripts/download-moonlight.ps1") {
+            cd client-windows
+            .\scripts\download-moonlight.ps1
+          } else {
+            Write-Host "download-moonlight.ps1 not found, skipping."
+          }
+
+      - name: Install dependencies & Build Tauri app
+        working-directory: ./client-windows
+        run: |
+          npm install
+          npm run tauri build
+
+      - name: Upload Windows Installers as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudNow-Windows-Installer
+          path: |
+            client-windows/src-tauri/target/release/bundle/msi/*.msi
+            client-windows/src-tauri/target/release/bundle/nsis/*.exe
+            client-windows/src-tauri/target/release/*.exe
+          if-no-files-found: warn
