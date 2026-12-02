@@ -12,6 +12,7 @@
     "windows": [
       {
         "title": "CloudNow - Cloud Gaming",
+        "url": "https://gta5-cloud-gaming-gabriel-cavaneris-projects.vercel.app/play",
         "width": 1280,
         "height": 800,
         "resizable": true,
