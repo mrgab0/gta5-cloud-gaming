@@ -1,0 +1,3 @@
+# Aquí se coloca moonlight.exe embebido
+# Ejecutar: .\scripts\download-moonlight.ps1 para descargarlo automáticamente
+# Luego compilar con: npm run tauri build
