@@ -27,6 +27,8 @@ export default function GeForceNowStorefront() {
   const [games, setGames] = useState<any[]>(INITIAL_GAMES);
   const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
   const [selectedStore, setSelectedStore] = useState<string>("ALL");
+  const [selectedGenre, setSelectedGenre] = useState<string>("ALL");
+  const [sortBy, setSortBy] = useState<string>("FEATURED");
   const [searchQuery, setSearchQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(48);
   const [loading, setLoading] = useState(false);
@@ -50,16 +52,40 @@ export default function GeForceNowStorefront() {
   }, []);
 
   const filteredGames = useMemo(() => {
-    return games.filter((g) => {
-      const matchesTier = selectedFilter === "ALL" || g.execution_mode === selectedFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const list = games.filter((g) => {
+      const matchesTier =
+        selectedFilter === "ALL" ||
+        (selectedFilter === "F2P" && g.is_free_to_play) ||
+        (selectedFilter === "PAID" && !g.is_free_to_play) ||
+        g.execution_mode === selectedFilter;
       const matchesStore = selectedStore === "ALL" || g.store === selectedStore;
+      const genreStr = (g.genre || "").toLowerCase();
+      const matchesGenre =
+        selectedGenre === "ALL" ||
+        (selectedGenre === "FPS" && (genreStr.includes("fps") || genreStr.includes("shooter"))) ||
+        (selectedGenre === "MOBA" && genreStr.includes("moba")) ||
+        (selectedGenre === "BR" && genreStr.includes("battle royale")) ||
+        (selectedGenre === "RPG" && (genreStr.includes("rpg") || genreStr.includes("mmo"))) ||
+        (selectedGenre === "SURVIVAL" && (genreStr.includes("survival") || genreStr.includes("horror"))) ||
+        (selectedGenre === "RACING" && (genreStr.includes("racing") || genreStr.includes("sports"))) ||
+        (selectedGenre === "INDIE" && (genreStr.includes("indie") || genreStr.includes("retro") || genreStr.includes("platformer") || genreStr.includes("roguelike")));
       const matchesSearch =
-        !searchQuery.trim() ||
-        g.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (g.genre && g.genre.toLowerCase().includes(searchQuery.toLowerCase()));
-      return matchesTier && matchesStore && matchesSearch;
+        !q ||
+        g.title.toLowerCase().includes(q) ||
+        genreStr.includes(q) ||
+        (g.store && g.store.toLowerCase().includes(q));
+      return matchesTier && matchesStore && matchesGenre && matchesSearch;
     });
-  }, [games, selectedFilter, selectedStore, searchQuery]);
+
+    if (sortBy === "PRICE_ASC") {
+      return [...list].sort((a, b) => Number(a.hourly_rate_usd) - Number(b.hourly_rate_usd));
+    }
+    if (sortBy === "AZ") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return list;
+  }, [games, selectedFilter, selectedStore, selectedGenre, sortBy, searchQuery]);
 
   const featuredGame =
     games.find((g) => g.slug === "gta-v") || games[0] || null;
@@ -101,9 +127,21 @@ export default function GeForceNowStorefront() {
 
   const filters = [
     { id: "ALL", label: "All Games" },
+    { id: "F2P", label: "Free-to-Play" },
+    { id: "PAID", label: "Own / Paid" },
     { id: "GPU_HIGH", label: "RTX ON / AAA" },
-    { id: "GPU_MID", label: "Esports" },
-    { id: "BROWSER_WASM", label: "Free Instant (WASM)" },
+    { id: "BROWSER_WASM", label: "Free Instant ($0)" },
+  ];
+
+  const genres = [
+    { id: "ALL", label: "All Genres" },
+    { id: "FPS", label: "FPS / Shooter" },
+    { id: "BR", label: "Battle Royale" },
+    { id: "MOBA", label: "MOBA" },
+    { id: "RPG", label: "RPG / MMO" },
+    { id: "SURVIVAL", label: "Survival / Horror" },
+    { id: "RACING", label: "Racing / Sports" },
+    { id: "INDIE", label: "Indie / Retro" },
   ];
 
   return (
@@ -253,9 +291,31 @@ export default function GeForceNowStorefront() {
               </button>
             ))}
           </div>
-          <span className="text-xs font-bold text-white/80">
-            {filteredGames.length} Titles Available
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedGenre}
+              onChange={(e) => { setSelectedGenre(e.target.value); setVisibleCount(48); }}
+              className="px-3 py-1.5 rounded-lg bg-[#18181d] text-white text-xs font-bold border border-white/15 outline-none focus:border-[#76b900]"
+            >
+              {genres.map((g) => (
+                <option key={g.id} value={g.id} className="bg-[#141418] text-white">
+                  {g.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="px-3 py-1.5 rounded-lg bg-[#18181d] text-white text-xs font-bold border border-white/15 outline-none focus:border-[#76b900]"
+            >
+              <option value="FEATURED" className="bg-[#141418] text-white">Sort: Featured</option>
+              <option value="PRICE_ASC" className="bg-[#141418] text-white">Sort: Price Low-High</option>
+              <option value="AZ" className="bg-[#141418] text-white">Sort: A–Z</option>
+            </select>
+            <span className="text-xs font-bold text-white/80 ml-2">
+              {filteredGames.length} Titles
+            </span>
+          </div>
         </section>
 
         {/* Games Library Grid */}
