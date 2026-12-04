@@ -13,9 +13,16 @@ import {
   Monitor,
   SlidersHorizontal,
   LayoutDashboard,
+  Wallet,
+  Crown,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { useLatencyBeacon, LatencyBadge } from "@/components/LatencyBeacon";
 import { WasmEmulatorModal } from "@/components/WasmEmulatorModal";
+import { PlayerAuthModal } from "@/components/PlayerAuthModal";
+import { PlansAndWalletModal } from "@/components/PlansAndWalletModal";
+import { supabaseClient } from "@/lib/supabase";
 import { CATALOG_GAMES } from "@/data/games-catalog";
 
 const INITIAL_GAMES = CATALOG_GAMES.map((g) => ({
@@ -35,6 +42,11 @@ export default function GeForceNowStorefront() {
   const [activeWasmGame, setActiveWasmGame] = useState<string | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
   const [sessionModal, setSessionModal] = useState<any | null>(null);
+  const [playerUser, setPlayerUser] = useState<{ id: string; email: string } | null>(null);
+  const [playerBalance, setPlayerBalance] = useState<number>(0);
+  const [playerSessions, setPlayerSessions] = useState<any[]>([]);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [plansWalletTab, setPlansWalletTab] = useState<"plans" | "wallet" | null>(null);
   const [gameDetail, setGameDetail] = useState<any | null>(null);
 
   const { regions, bestRegion } = useLatencyBeacon();
@@ -49,7 +61,27 @@ export default function GeForceNowStorefront() {
         }
       })
       .catch(() => {});
+
+    supabaseClient.auth.getUser().then(({ data }) => {
+      if (data?.user) {
+        const u = { id: data.user.id, email: data.user.email || "" };
+        setPlayerUser(u);
+        loadPlayerProfile(u.id, u.email);
+      }
+    });
   }, []);
+
+  const loadPlayerProfile = (userId: string, email: string) => {
+    fetch(`/api/player/profile?userId=${encodeURIComponent(userId)}&email=${encodeURIComponent(email)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.user) {
+          setPlayerBalance(Number(data.user.balance_usd || 0));
+          setPlayerSessions(data.sessions || []);
+        }
+      })
+      .catch(() => {});
+  };
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -96,13 +128,18 @@ export default function GeForceNowStorefront() {
       return;
     }
 
+    if (!playerUser) {
+      setShowAuthModal(true);
+      return;
+    }
+
     setLaunchingId(game.id);
     try {
       const res = await fetch("/api/matchmaker", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: "00000000-0000-0000-0000-000000000001",
+          userId: playerUser.id,
           gameId: game.id,
           preferredRegion: bestRegion,
         }),
@@ -112,6 +149,20 @@ export default function GeForceNowStorefront() {
       if (!data.success) {
         alert(data.error || "No hay servidores disponibles en este momento.");
       } else {
+        // Auto-launch embedded Moonlight if running inside Tauri Windows app
+        const tauriInvoke =
+          (window as any).__TAURI__?.core?.invoke ||
+          (window as any).__TAURI_INTERNALS__?.invoke;
+        if (tauriInvoke && data.server?.ip) {
+          try {
+            await tauriInvoke("launch_moonlight", {
+              serverIp: data.server.ip,
+              gameTitle: game.title,
+            });
+          } catch (e) {
+            console.warn("Tauri Moonlight auto-launch fallback to modal:", e);
+          }
+        }
         setSessionModal({
           gameTitle: game.title,
           server: data.server,
@@ -176,17 +227,57 @@ export default function GeForceNowStorefront() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {activeRegion && (
-            <div className="hidden sm:flex items-center gap-2 bg-[#18181d] border border-white/15 px-3 py-1.5 rounded-lg">
+            <div className="hidden lg:flex items-center gap-2 bg-[#18181d] border border-white/15 px-3 py-1.5 rounded-lg">
               <span className="text-xs text-white/80 font-bold">{activeRegion.name}</span>
               <LatencyBadge ping={activeRegion.ping} status={activeRegion.status} />
             </div>
           )}
 
+          <button
+            onClick={() => setPlansWalletTab("plans")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181d] hover:bg-[#23232a] border border-white/15 text-xs font-bold text-white transition"
+          >
+            <Crown className="w-3.5 h-3.5 text-[#76b900]" />
+            Plans
+          </button>
+
+          <button
+            onClick={() => setPlansWalletTab("wallet")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181d] hover:bg-[#23232a] border border-[#76b900]/40 text-xs font-black text-white transition"
+          >
+            <Wallet className="w-3.5 h-3.5 text-[#76b900]" />
+            ${playerBalance.toFixed(2)}
+            <span className="text-[#76b900] ml-0.5">+</span>
+          </button>
+
+          {playerUser ? (
+            <button
+              onClick={async () => {
+                await supabaseClient.auth.signOut();
+                setPlayerUser(null);
+                setPlayerBalance(0);
+              }}
+              title={playerUser.email}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181d] hover:bg-[#23232a] border border-white/15 text-xs font-bold text-white transition"
+            >
+              <LogOut className="w-3.5 h-3.5 text-red-400" />
+              <span className="hidden sm:inline max-w-[100px] truncate">{playerUser.email}</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowAuthModal(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#76b900] hover:bg-[#86d100] text-xs font-black text-black transition"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              Sign In
+            </button>
+          )}
+
           <Link
             href="/"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181d] hover:bg-[#23232a] border border-white/15 text-xs font-bold text-white transition"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181d] hover:bg-[#23232a] border border-white/15 text-xs font-bold text-white transition"
           >
             <LayoutDashboard className="w-3.5 h-3.5 text-[#76b900]" />
             Admin
@@ -405,6 +496,27 @@ export default function GeForceNowStorefront() {
         <WasmEmulatorModal
           gameTitle={activeWasmGame}
           onClose={() => setActiveWasmGame(null)}
+        />
+      )}
+
+      {/* Auth Modal */}
+      {showAuthModal && (
+        <PlayerAuthModal
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={(u) => {
+            setPlayerUser(u);
+            loadPlayerProfile(u.id, u.email);
+          }}
+        />
+      )}
+
+      {/* Plans & Wallet Modal */}
+      {plansWalletTab && (
+        <PlansAndWalletModal
+          initialTab={plansWalletTab}
+          balance={playerBalance}
+          sessions={playerSessions}
+          onClose={() => setPlansWalletTab(null)}
         />
       )}
 
