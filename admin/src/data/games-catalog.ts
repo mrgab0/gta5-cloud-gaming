@@ -10,7 +10,7 @@ export interface CatalogGame {
   hourly_rate_usd: number;
   fps_limit: number;
   is_active: boolean;
-  store: "Steam" | "Epic Games" | "Ubisoft" | "Browser WASM";
+  store: "Steam" | "Epic Games" | "Ubisoft" | "Battle.net" | "GOG" | "Browser WASM";
   genre: string;
   is_free_to_play: boolean;
   description: string;

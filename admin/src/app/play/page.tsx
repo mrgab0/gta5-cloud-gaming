@@ -28,6 +28,7 @@ export default function GeForceNowStorefront() {
   const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
   const [selectedStore, setSelectedStore] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(48);
   const [loading, setLoading] = useState(false);
   const [activeWasmGame, setActiveWasmGame] = useState<string | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
@@ -238,10 +239,10 @@ export default function GeForceNowStorefront() {
             })}
           </div>
           <div className="flex items-center gap-2 overflow-x-auto">
-            {["ALL", "Steam", "Epic Games", "Ubisoft", "Browser WASM"].map((st) => (
+            {["ALL", "Steam", "Epic Games", "Ubisoft", "Battle.net", "GOG", "Browser WASM"].map((st) => (
               <button
                 key={st}
-                onClick={() => setSelectedStore(st)}
+                onClick={() => { setSelectedStore(st); setVisibleCount(48); }}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition whitespace-nowrap ${
                   selectedStore === st
                     ? "bg-white text-black"
@@ -324,6 +325,16 @@ export default function GeForceNowStorefront() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+          {filteredGames.length > visibleCount && (
+            <div className="pt-6 flex justify-center">
+              <button
+                onClick={() => setVisibleCount((c) => c + 48)}
+                className="px-6 py-3 rounded-xl bg-[#18181d] hover:bg-[#23232a] border border-white/15 text-sm font-extrabold text-white transition"
+              >
+                Load More ({filteredGames.length - visibleCount} remaining)
+              </button>
             </div>
           )}
         </section>
