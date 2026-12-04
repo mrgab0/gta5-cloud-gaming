@@ -12,12 +12,30 @@ interface PlansAndWalletModalProps {
 
 const PLANS = [
   {
+    name: "Free",
+    price: "$0.00",
+    hours: "WASM Ilimitado",
+    rig: "Navegador + CPU Ligero",
+    res: "720p/1080p • 60 FPS",
+    features: ["Juegos Browser WASM gratis", "20 min/sesión en CPU_ONLY", "Con anuncio previo (15s)"],
+    highlight: false,
+  },
+  {
     name: "Pro",
     price: "$9.99",
     hours: "25 hrs/mes",
     rig: "GTX 1660 / T4 (GPU_MID)",
     res: "1080p • 60 FPS",
-    features: ["Sesiones de hasta 2 horas", "Juegos Browser WASM ilimitados", "Cola estándar"],
+    features: ["Sesiones de hasta 2 horas", "Sin anuncios", "Juegos Browser WASM ilimitados"],
+    highlight: false,
+  },
+  {
+    name: "Pro+",
+    price: "$12.99",
+    hours: "15 hrs/mes",
+    rig: "RTX 3060 (GPU_HIGH)",
+    res: "1080p • 120 FPS",
+    features: ["120 FPS competitivos", "Prioridad en Warm Pool", "Acceso a todos los AAA"],
     highlight: false,
   },
   {
@@ -77,7 +95,7 @@ export function PlansAndWalletModal({
         </div>
 
         {tab === "plans" ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {PLANS.map((p) => (
               <div
                 key={p.name}
